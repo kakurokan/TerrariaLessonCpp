@@ -15,6 +15,10 @@ else ()
     add_compile_options(-mavx2 -mfma)
 endif ()
 
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build Raylib as static libraries" FORCE)
+
+add_subdirectory(thirdparty/raylib-5.0)
+
 file(GLOB_RECURSE MY_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 add_executable("${CMAKE_PROJECT_NAME}")
@@ -51,3 +55,5 @@ elseif (APPLE OR UNIX) # Apple/Unix separado
         target_link_options("${CMAKE_PROJECT_NAME}" PRIVATE -s)
     endif ()
 endif ()
+
+target_link_libraries("${CMAKE_PROJECT_NAME}" PRIVATE raylib_static)

@@ -5,7 +5,7 @@ build/
 /.vs
 .idea/
 CMakeSettings.json
-MAkefile
+Makefile
 
 settings/
 saves/

@@ -1,15 +1,22 @@
 #include <iostream>
 #include <raylib.h>
+#include "../gameLayer/gameMain.h"
 
 #include <imgui.h>
 #include <rlImGui.h>
 
+#include "../imguiThemes.h"
 
-int main()
-{
+
+int main() {
+#if PRODUCTION_BUILD == 0
+    SetTraceLogLevel(LOG_NONE);
+#endif
+
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(800, 450, "window name");
-
+    SetExitKey(KEY_NULL);
+    SetTargetFPS(240);
 
 #pragma region imgui
     rlImGuiSetup(true);
@@ -21,13 +28,19 @@ int main()
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable; // Enable Docking
     io.FontGlobalScale = 2;
 
+    ImGuiThemes::StyleColorsCustom();
+
 #pragma endregion
 
+    if (!initGame())
+    {
+        return 0;
+    }
 
     while (!WindowShouldClose())
     {
         BeginDrawing();
-        ClearBackground(RAYWHITE);
+        ClearBackground(BLACK);
 
 #pragma region imgui
         rlImGuiBegin();
@@ -39,42 +52,10 @@ int main()
         ImGui::PopStyleColor(2);
 #pragma endregion
 
-        Color c;
-        c.r = 255;
-        c.g = 0;
-        c.b = 200;
-        c.a = 255;
-
-        DrawText("Congrats! You created your first window!", 190, 200, 20, c);
-
-
-        ImGui::Begin("test");
-
-        ImGui::Text("hello");
-
-        if (ImGui::Button("button"))
+        if (!updateGame())
         {
-            std::cout << "Text\n";
+            CloseWindow();
         }
-        ImGui::SameLine();
-        if (ImGui::Button("button2"))
-        {
-            std::cout << "Different button\n";
-        }
-
-        ImGui::End();
-
-        ImGui::Begin("second window");
-
-        ImGui::Text("hello");
-        ImGui::Separator();
-        ImGui::NewLine();
-        static float a = 0;
-        ImGui::SliderFloat("slider", &a, 0, 1);
-
-        ImGui::End();
-
-        ImGui::ShowDemoWindow();
 
 #pragma region imgui
         rlImGuiEnd();
@@ -89,6 +70,7 @@ int main()
 #pragma endregion
 
     CloseWindow();
+    closeGame();
 
     return 0;
 }

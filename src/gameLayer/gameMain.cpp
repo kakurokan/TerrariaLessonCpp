@@ -8,15 +8,24 @@
 #include <fstream>
 #include <iostream>
 
+#include "assertManager.h"
+#include "gameMap.h"
 #include "raylib.h"
 
 struct GameData
 {
-    float positionX = 100.f;
-    float positionY = 100.f;
+    GameMap gameMap;
 } gameData;
 
+AssertManager assert_manager;
+
 bool initGame() {
+    assert_manager.loadAll();
+
+    gameData.gameMap.createMap(30, 10);
+
+    gameData.gameMap.getBlockUnsafe(0, 0).type = Block::dirt;
+
     return true;
 }
 
@@ -27,33 +36,35 @@ bool updateGame() {
 
     const float moveDistance = 200.f * deltaTime;
 
-    Color c;
-    c.r = 255;
-    c.g = 0;
-    c.b = 200;
-    c.a = 255;
+    ClearBackground({75, 75, 150, 255});
+    for (int y = 0; y < gameData.gameMap.height; y++)
+    {
+        for (int x = 0; x < gameData.gameMap.width; x++)
+        {
+            auto& b = gameData.gameMap.getBlockUnsafe(x, y);
 
+            if (b.type != Block::air)
+            {
+                constexpr float size = 32;
+                const float posX = x * size;
+                const float posY = y * size;
 
-    if (IsKeyDown(KEY_A)) gameData.positionX -= moveDistance;
-    if (IsKeyDown(KEY_D)) gameData.positionX += moveDistance;
-    if (IsKeyDown(KEY_W)) gameData.positionY -= moveDistance;
-    if (IsKeyDown(KEY_S)) gameData.positionY += moveDistance;
-
-    DrawRectangle(gameData.positionX, gameData.positionY, 100, 100, c);
+                DrawTexturePro(
+                    assert_manager.dirtTexture,
+                    Rectangle{
+                        0.f, 0.f, static_cast<float>(assert_manager.dirtTexture.width),
+                        static_cast<float>(assert_manager.dirtTexture.height)
+                    },
+                    {posX, posY, size, size},
+                    {0, 0},
+                    0.f,
+                    WHITE);
+            }
+        }
+    }
 
     return true;
 }
 
 void closeGame() {
-    std::ofstream f(RESOURCES_PATH "log.txt");
-
-    if (f.is_open())
-    {
-        f << "\nCLOSED\n";
-        f.close();
-    }
-    else
-    {
-        std::cerr << "Failed to open log file" << std::endl;
-    }
 }
